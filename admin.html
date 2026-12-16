@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Administrativo - RD Turismo</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f7fa; color: #333; }
+        /* ====================== LOGIN ====================== */
+        .login-container { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: linear-gradient(135deg, #002868 0%, #CE1126 100%); }
+        .login-form { background: white; padding: 40px; border-radius: 15px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); width: 100%; max-width: 400px; animation: slideInUp 0.5s ease-out; }
+        .login-form h2 { text-align: center; margin-bottom: 30px; color: #333; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: #555; }
+        .form-group input { width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 1rem; transition: all 0.3s ease; }
+        .form-group input:focus { outline: none; border-color: #CE1126; box-shadow: 0 0 10px rgba(206, 17, 38, 0.2); }
+        .login-btn { width: 100%; padding: 12px; background: linear-gradient(135deg, #002868 0%, #CE1126 100%); color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
+        .login-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(206, 17, 38, 0.3); }
+        @keyframes slideInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        /* ====================== ADMIN DASHBOARD ====================== */
+        .admin-container { display: flex; min-height: 100vh; }
+        .hidden { display: none !important; }
+        /* Sidebar */
+        .sidebar { width: 250px; background: linear-gradient(135deg, #002868 0%, #CE1126 100%); color: white; padding: 0; position: fixed; height: 100vh; overflow-y: auto; }
+        .sidebar-header { padding: 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        .sidebar-header h1 { font-size: 1.3rem; margin: 0; }
+        .sidebar-menu { list-style: none; padding: 20px 0; }
+        .sidebar-menu li { margin: 0; }
+        .sidebar-menu a { display: block; padding: 15px 20px; color: rgba(255, 255, 255, 0.8); text-decoration: none; transition: all 0.3s ease; border-left: 3px solid transparent; }
+        .sidebar-menu a:hover, .sidebar-menu a.active { background: rgba(255, 255, 255, 0.1); color: white; border-left-color: #CE1126; }
+        .logout-btn { margin: 20px; padding: 12px; background: rgba(206, 17, 38, 0.2); color: white; border: 1px solid #CE1126; border-radius: 8px; cursor: pointer; transition: all 0.3s ease; }
+        .logout-btn:hover { background: #CE1126; }
+        /* Main Content */
+        .main-content { margin-left: 250px; flex: 1; padding: 30px; }
+        .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .admin-header h2 { font-size: 2rem; color: #333; }
+        .header-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08); text-align: center; }
+        .stat-card h3 { color: #999; font-size: 0.9rem; margin-bottom: 10px; text-transform: uppercase; }
+        .stat-card .number { font-size: 2.5rem; color: #CE1126; font-weight: 700; }
+        /* Tables */
+        .data-table { width: 100%; background: white; border-collapse: collapse; border-radius: 12px; overflow: hidden; box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08); }
+        .data-table th { background: #f5f7fa; padding: 15px; text-align: left; font-weight: 600; color: #555; border-bottom: 2px solid #e0e0e0; }
+        .data-table td { padding: 15px; border-bottom: 1px solid #e0e0e0; }
+        .data-table tbody tr:hover { background: #f9f9f9; }
+        .status-badge { display: inline-block; padding: 5px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; }
+        .status-nuevo { background: #d0e5f4; color: #002868; }
+        .status-leido { background: #f5d9e0; color: #CE1126; }
+        .status-respondido { background: #e8f5e9; color: #4caf50; }
+        .action-buttons { display: flex; gap: 8px; }
+        .btn-small { padding: 6px 12px; border: none; border-radius: 6px; cursor: pointer; font-size: 0.85rem; transition: all 0.3s ease; }
+        .btn-view { background: #002868; color: white; }
+        .btn-delete { background: #CE1126; color: white; }
+        .btn-edit { background: #002868; color: white; }
+        .btn-primary { padding: 10px 20px; background: #002868; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.95rem; font-weight: 600; transition: all 0.3s ease; }
+        .btn-primary:hover { background: #00448b; transform: translateY(-2px); }
+        .btn-success { padding: 10px 20px; background: #4caf50; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; transition: all 0.3s ease; }
+        .btn-success:hover { background: #45a049; transform: translateY(-2px); }
+        .btn-secondary { padding: 10px 20px; background: #999; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; transition: all 0.3s ease; }
+        .btn-secondary:hover { background: #777; transform: translateY(-2px); }
+        .badge { display: inline-block; padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; text-align: center; }
+        .badge-success { background: #e8f5e9; color: #2e7d32; }
+        .badge-danger { background: #ffebee; color: #c62828; }
+        .btn-small:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2); }
+        /* Modal */
+        .modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.5); z-index: 1000; align-items: center; justify-content: center; }
+        .modal.active { display: flex; }
+        .modal-content { background: white; padding: 30px; border-radius: 15px; max-width: 600px; width: 90%; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); animation: slideUp 0.3s ease-out; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .modal-header h3 { margin: 0; }
+        .modal-close { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #999; }
+        .modal-close:hover { color: #333; }
+        /* ====================== RESPONSIVE DESIGN ====================== */
+        @media (max-width: 1024px) { .sidebar { width: 200px; } .main-content { margin-left: 200px; } .sidebar-header h1 { font-size: 1.1rem; } .sidebar-menu a { padding: 12px 15px; font-size: 0.95rem; } }
+        @media (max-width: 768px) { .sidebar { position: fixed; width: 100%; height: 100vh; left: 0; top: 0; z-index: 1000; } .main-content { margin-left: 0; } .sidebar-menu { flex-direction: column; padding: 80px 0 20px 0; } .header-stats { grid-template-columns: 1fr 1fr; gap: 15px; } .stat-card { padding: 15px; } .data-table { font-size: 0.85rem; overflow-x: auto; } .data-table th, .data-table td { padding: 8px 5px; } .modal-content { width: 90%; max-width: 500px; padding: 20px; } .admin-header h2 { font-size: 1.5rem; } }
+        @media (max-width: 480px) { body { font-size: 13px; } .login-form { padding: 20px; margin: 15px; } .login-form h2 { font-size: 1.3rem; } .form-group input { padding: 10px; font-size: 16px; } .header-stats { grid-template-columns: 1fr; gap: 10px; } .stat-card { padding: 12px; } .data-table { font-size: 0.75rem; } .data-table th, .data-table td { padding: 6px 3px; } .data-table button { padding: 4px 8px; font-size: 0.7rem; } .modal-content { width: 95%; padding: 15px; } .admin-header h2 { font-size: 1.2rem; } .seccion-admin { padding: 10px; } }
+        /* ====================== FORMULARIOS CONFIGURACIÓN ====================== */
+        .form-row { display: flex; gap: 15px; margin-bottom: 15px; }
+        .form-group { flex: 1; display: flex; flex-direction: column; }
+        .form-group label { margin-bottom: 5px; font-weight: 600; color: #333; font-size: 14px; }
+        .form-group input, .form-group textarea, .form-group select { padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px; font-family: Arial, sans-serif; }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1); }
+        #fotos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 15px; }
+        .foto-card { background: white; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: transform 0.2s; }
+        .foto-card:hover { transform: translateY(-5px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .foto-card img { width: 100%; height: 150px; object-fit: cover; background: #f0f0f0; }
+        .foto-card-info { padding: 10px; }
+        .foto-card-titulo { font-weight: 600; font-size: 13px; margin-bottom: 8px; color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .foto-card-action { display: flex; gap: 5px; }
+        .foto-card-action button { flex: 1; padding: 6px; font-size: 12px; border: none; border-radius: 4px; cursor: pointer; transition: background 0.2s; }
+        .btn-delete-foto { background: #ff4757; color: white; }
+        .btn-delete-foto:hover { background: #ff3838; }
+    </style>
+</head>
+<body>
+    <!-- LOGIN -->
+    <div id="login-section" class="login-container">
+        <form class="login-form" onsubmit="manejarLogin(event)" aria-label="Formulario de acceso" novalidate>
+            <h2>🔐 Panel Admin</h2>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="admin@example.com" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Contraseña</label>
+                <input type="password" id="password" name="password" placeholder="••••••••" required>
+            </div>
+            <button class="login-btn" type="submit">Iniciar Sesión</button>
+            <div style="text-align: center; margin-top: 15px; font-size: 14px;">
+                <p>¿No tienes cuenta? <a href="/registro.html" style="color: #667eea; text-decoration: none; font-weight: 600;">Crea una aquí</a></p>
+            </div>
+        </form>
+    </div>
+    <!-- ADMIN DASHBOARD -->
+    <div id="admin-section" class="admin-container hidden">
+        <!-- Sidebar -->
+        <aside class="sidebar" role="navigation" aria-label="Menú administración">
+            <div class="sidebar-header">
+                <h1>RD Turismo</h1>
+                <p style="margin: 5px 0 0; font-size: 0.9rem;">Panel Admin</p>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="/">🏠 Volver a Inicio</a></li>
+                <li><a href="#" onclick="mostrarSeccion('dashboard', event)" class="active">📊 Dashboard</a></li>
+                <li><a href="#" onclick="mostrarSeccion('contactos', event)">💬 Contactos</a></li>
+                <li><a href="#" onclick="mostrarSeccion('reservas', event)">📅 Reservas</a></li>
+                <li><a href="#" onclick="mostrarSeccion('destinos', event)">🌍 Destinos</a></li>
+                <li><a href="#" onclick="mostrarSeccion('paquetes', event)">🧳 Paquetes</a></li>
+                <li><a href="#" onclick="mostrarSeccion('chat', event)">🤖 Chat IA</a></li>
+                <li><a href="#" onclick="mostrarSeccion('usuarios', event)">👥 Usuarios</a></li>
+                <li><a href="#" onclick="mostrarSeccion('configuracion', event)">⚙️ Configuración</a></li>
+            </ul>
+            <button class="logout-btn" type="button" onclick="logout()" aria-label="Cerrar sesión">
+                <i class="fas fa-sign-out-alt"></i> Salir
+            </button>
+        </aside>
+        <!-- Main Content -->
+        <main id="maincontent" class="main-content" tabindex="-1">
+            <!-- DASHBOARD -->
+            <section id="dashboard" class="seccion-admin">
+                <div class="admin-header"><h2>📊 Dashboard</h2></div>
+                <div class="header-stats">
+                    <div class="stat-card"><h3>Contactos Nuevos</h3><div class="number" id="stat-contactos">0</div></div>
+                    <div class="stat-card"><h3>Reservas Pendientes</h3><div class="number" id="stat-reservas">0</div></div>
+                    <div class="stat-card"><h3>Usuarios Registrados</h3><div class="number" id="stat-usuarios">0</div></div>
+                    <div class="stat-card"><h3>Destinos Activos</h3><div class="number" id="stat-destinos">0</div></div>
+                </div>
+            </section>
+            <!-- CONTACTOS -->
+            <section id="contactos" class="seccion-admin hidden">
+                <div class="admin-header"><h2>💬 Gestión de Contactos</h2></div>
+                <table class="data-table">
+                    <thead><tr><th>Nombre</th><th>Email</th><th>Destino</th><th>Estado</th><th>Acciones</th></tr></thead>
+                    <tbody id="contactos-tbody"></tbody>
+                </table>
+            </section>
+            <!-- RESERVAS -->
+            <section id="reservas" class="seccion-admin hidden">
+                <div class="admin-header"><h2>📅 Gestión de Reservas</h2></div>
+                <table class="data-table">
+                    <thead><tr><th>Cliente</th><th>Paquete</th><th>Fecha Inicio</th><th>Personas</th><th>Total</th><th>Estado</th><th>Acciones</th></tr></thead>
+                    <tbody id="reservas-tbody"></tbody>
+                </table>
+            </section>
+            <!-- DESTINOS -->
+            <section id="destinos" class="seccion-admin hidden">
+                <div class="admin-header">
+                    <h2>🌍 Gestión de Destinos</h2>
+                    <button class="btn btn-primary" type="button" onclick="abrirFormDestino()">➕ Nuevo Destino</button>
+                </div>
+                <!-- FORMULARIO DESTINO -->
+                <div id="form-destino-container" class="form-container hidden" style="margin: 20px 0; padding: 20px; background: #f9f9f9; border-radius: 8px; border-left: 4px solid #CE1126;">
+                    <h3>Nuevo/Editar Destino</h3>
+                    <div class="form-row">
+                        <div class="form-group"><label>Nombre:</label><input type="text" id="destino-nombre" placeholder="Nombre del destino"></div>
+                        <div class="form-group"><label>País:</label><input type="text" id="destino-pais" placeholder="País"></div>
+                    </div>
+                    <div class="form-row"><div class="form-group"><label>Descripción:</label><textarea id="destino-descripcion" placeholder="Descripción del destino" rows="3"></textarea></div></div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Precio Mínimo ($):</label><input type="number" id="destino-precio" placeholder="Precio mínimo"></div>
+                        <div class="form-group"><label>Duración Recomendada:</label><input type="text" id="destino-duracion" placeholder="Ej: 5 días"></div>
+                    </div>
+                    <div class="form-row"><div class="form-group"><label>URL de Imagen:</label><input type="url" id="destino-imagen" placeholder="https://..."></div></div>
+                    <div class="form-row"><div class="form-group"><label><input type="checkbox" id="destino-activo"> Activo</label></div></div>
+                    <div style="margin-top: 15px;">
+                        <button class="btn btn-success" type="button" onclick="guardarDestino()">💾 Guardar</button>
+                        <button class="btn btn-secondary" type="button" onclick="cerrarFormDestino()">❌ Cancelar</button>
+                    </div>
+                </div>
+                <table class="data-table">
+                    <thead><tr><th>Nombre</th><th>País</th><th>Precio Mín.</th><th>Duración</th><th>Estado</th><th>Acciones</th></tr></thead>
+                    <tbody id="destinos-tbody"></tbody>
+                </table>
+            </section>
+            <!-- PAQUETES -->
+            <section id="paquetes" class="seccion-admin hidden">
+                <div class="admin-header">
+                    <h2>🧳 Gestión de Paquetes</h2>
+                    <button class="btn btn-primary" type="button" onclick="abrirFormPaquete()">➕ Nuevo Paquete</button>
+                </div>
+                <!-- FORMULARIO PAQUETE -->
+                <div id="form-paquete-container" class="form-container hidden" style="margin: 20px 0; padding: 20px; background: #f9f9f9; border-radius: 8px; border-left: 4px solid #CE1126;">
+                    <h3>Nuevo/Editar Paquete</h3>
+                    <div class="form-row">
+                        <div class="form-group"><label>Nombre:</label><input type="text" id="paquete-nombre" placeholder="Nombre del paquete"></div>
+                        <div class="form-group"><label>Destino:</label><select id="paquete-destino"><option value="">-- Seleccionar Destino --</option></select></div>
+                    </div>
+                    <div class="form-row"><div class="form-group"><label>Descripción:</label><textarea id="paquete-descripcion" placeholder="Descripción del paquete" rows="3"></textarea></div></div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Duración (días):</label><input type="number" id="paquete-duracion" placeholder="Número de días"></div>
+                        <div class="form-group"><label>Noches:</label><input type="number" id="paquete-noches" placeholder="Número de noches"></div>
+                        <div class="form-group"><label>Precio ($):</label><input type="number" id="paquete-precio" placeholder="Precio por persona"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Etiqueta / Badge:</label><select id="paquete-etiqueta"><option value="">Sin etiqueta</option><option value="Popular">Popular</option><option value="Oferta Especial">Oferta Especial</option><option value="Económico">Económico</option></select></div>
+                        <div class="form-group"><label>Color del botón:</label><select id="paquete-color-boton"><option value="azul">Azul</option><option value="rojo">Rojo</option></select></div>
+                    </div>
+                    <div class="form-row"><div class="form-group"><label>Incluye (uno por línea, saldrá con ✓ en la tarjeta):</label><textarea id="paquete-incluye" placeholder="Vuelo aéreo incluido&#10;Resort 5 estrellas todo incluido&#10;Comidas y bebidas ilimitadas" rows="5"></textarea></div></div>
+                    <div class="form-row"><div class="form-group"><label><input type="checkbox" id="paquete-activo"> Activo</label></div></div>
+                    <div style="margin-top: 15px;">
+                        <button class="btn btn-success" type="button" onclick="guardarPaquete()">💾 Guardar</button>
+                        <button class="btn btn-secondary" type="button" onclick="cerrarFormPaquete()">❌ Cancelar</button>
+                    </div>
+                </div>
+                <!-- TABLA PAQUETES -->
+                <table class="data-table">
+                    <thead><tr><th>Nombre</th><th>Destino</th><th>Duración</th><th>Precio</th><th>Estado</th><th>Acciones</th></tr></thead>
+                    <tbody id="paquetes-tbody"></tbody>
+                </table>
+            </section>
+            <!-- CHAT IA -->
+            <section id="chat" class="seccion-admin hidden">
+                <div class="admin-header">
+                    <h2>🤖 Chat IA</h2>
+                    <button class="btn btn-primary" type="button" onclick="cargarChat()">🔄 Actualizar</button>
+                </div>
+                <p style="margin-bottom: 15px; color: #666;">Conversaciones de los usuarios con el asistente de IA.</p>
+                <table class="data-table">
+                    <thead><tr><th>Usuario</th><th>Mensaje</th><th>Respuesta IA</th><th>Fecha</th></tr></thead>
+                    <tbody id="chat-tbody">
+                        <tr><td colspan="4" style="text-align:center; color:#999;">Sin conversaciones todavía</td></tr>
+                    </tbody>
+                </table>
+            </section>
+            <!-- USUARIOS -->
+            <section id="usuarios" class="seccion-admin hidden">
+                <div class="admin-header"><h2>👥 Gestión de Usuarios</h2></div>
+                <table class="data-table">
+                    <thead><tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Ciudad</th><th>País</th><th>Acciones</th></tr></thead>
+                    <tbody id="usuarios-tbody"></tbody>
+                </table>
+            </section>
+            <!-- PERFIL DE USUARIO (Modal) -->
+            <section id="perfil-usuario" class="seccion-admin hidden">
+                <div class="admin-header"><h2>👤 Perfil de Usuario</h2><button class="btn btn-secondary" type="button" onclick="cerrarPerfilUsuario()">← Volver</button></div>
+                <div style="background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                    <div class="form-row">
+                        <div class="form-group"><label>Nombre Completo:</label><input type="text" id="perfil-nombre" placeholder="Nombre"></div>
+                        <div class="form-group"><label>Email (No editable):</label><input type="email" id="perfil-email" placeholder="Email" readonly></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Teléfono:</label><input type="tel" id="perfil-telefono" placeholder="Teléfono"></div>
+                        <div class="form-group"><label>Ciudad:</label><input type="text" id="perfil-ciudad" placeholder="Ciudad"></div>
+                    </div>
+                    <div class="form-row"><div class="form-group"><label>País:</label><input type="text" id="perfil-pais" placeholder="País"></div></div>
+                    <div class="form-row"><div class="form-group" style="grid-column: 1 / -1;"><label>Biografía:</label><textarea id="perfil-bio" placeholder="Sobre ti..." rows="3"></textarea></div></div>
+                    <div class="form-row">
+                        <div class="form-group"><label>LinkedIn:</label><input type="url" id="perfil-linkedin" placeholder="https://linkedin.com/in/..."></div>
+                        <div class="form-group"><label>Twitter:</label><input type="url" id="perfil-twitter" placeholder="https://twitter.com/..."></div>
+                    </div>
+                    <div class="form-row"><div class="form-group"><label>Instagram:</label><input type="url" id="perfil-instagram" placeholder="https://instagram.com/..."></div></div>
+                    <div style="margin-top: 20px;">
+                        <button class="btn btn-success" type="button" onclick="guardarPerfilUsuario()">💾 Guardar Cambios</button>
+                        <button class="btn btn-secondary" type="button" onclick="cerrarPerfilUsuario()">❌ Cancelar</button>
+                    </div>
+                </div>
+            </section>
+            <!-- CONFIGURACIÓN -->
+            <section id="configuracion" class="seccion-admin hidden">
+                <div class="admin-header"><h2>⚙️ Configuración de Agencia</h2></div>
+                <!-- Datos de Agencia -->
+                <div style="background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                    <h3 style="margin-bottom: 15px;">📋 Información de la Agencia</h3>
+                    <form id="config-form" onsubmit="guardarConfiguracion(event)">
+                        <div class="form-row">
+                            <div class="form-group" style="flex: 1;"><label>Nombre de Agencia</label><input type="text" id="nombre_agencia" placeholder="ViajaMundo" required></div>
+                            <div class="form-group" style="flex: 1;"><label>Email de Contacto</label><input type="email" id="email_contacto" placeholder="info@agencia.com" required></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group" style="flex: 1;"><label>Teléfono</label><input type="tel" id="telefono" placeholder="+34 911 234 567"></div>
+                            <div class="form-group" style="flex: 1;"><label>WhatsApp (Número)</label><input type="tel" id="whatsapp_numero" placeholder="+34 611 234 567"></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group" style="flex: 1;"><label>Dirección</label><input type="text" id="direccion" placeholder="Calle Principal 123"></div>
+                            <div class="form-group" style="flex: 0.5;"><label>Ciudad</label><input type="text" id="ciudad" placeholder="Madrid"></div>
+                            <div class="form-group" style="flex: 0.5;"><label>País</label><input type="text" id="pais" placeholder="España"></div>
+                        </div>
+                        <div class="form-group"><label>Descripción de la Agencia</label><textarea id="descripcion" placeholder="Describe tu agencia..." style="min-height: 100px; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-family: Arial;"></textarea></div>
+                        <div class="form-row">
+                            <div class="form-group" style="flex: 1;"><label>Website</label><input type="url" id="website" placeholder="https://www.agencia.com"></div>
+                            <div class="form-group" style="flex: 1;"><label>Horario de Atención</label><input type="text" id="horario_atencion" placeholder="Lun-Vie 9:00-18:00"></div>
+                        </div>
+                        <!-- Redes Sociales -->
+                        <h3 style="margin: 25px 0 15px; padding-top: 20px; border-top: 1px solid #eee;">🌐 Redes Sociales</h3>
+                        <div class="form-row">
+                            <div class="form-group" style="flex: 1;"><label>Facebook</label><input type="url" id="facebook_url" placeholder="https://facebook.com/agencia"></div>
+                            <div class="form-group" style="flex: 1;"><label>Instagram</label><input type="url" id="instagram_url" placeholder="https://instagram.com/agencia"></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group" style="flex: 1;"><label>Twitter</label><input type="url" id="twitter_url" placeholder="https://twitter.com/agencia"></div>
+                            <div class="form-group" style="flex: 1;"><label>LinkedIn</label><input type="url" id="linkedin_url" placeholder="https://linkedin.com/company/agencia"></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group" style="flex: 1;"><label>YouTube</label><input type="url" id="youtube_url" placeholder="https://youtube.com/agencia"></div>
+                            <div class="form-group" style="flex: 1;"><label>Moneda</label><select id="moneda" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;"><option value="USD">USD ($)</option><option value="EUR">EUR (€)</option><option value="MXN">MXN ($)</option><option value="CLP">CLP ($)</option><option value="ARS">ARS ($)</option></select></div>
+                        </div>
+                        <div style="margin-top: 20px;"><button type="submit" style="background: #667eea; color: white; padding: 12px 30px; border: none; border-radius: 5px; cursor: pointer; font-weight: 600;">💾 Guardar Configuración</button></div>
+                    </form>
+                </div>
+                <!-- Gestión de Fotos -->
+                <div style="background: white; padding: 20px; border-radius: 8px;">
+                    <h3 style="margin-bottom: 15px;">📸 Galería de Fotos</h3>
+                    <form id="fotos-form" onsubmit="event.preventDefault()" style="margin-bottom: 20px; padding: 15px; background: #f9f9f9; border-radius: 5px;">
+                        <h4 style="margin-bottom: 12px;">Agregar Nueva Foto</h4>
+                        <div class="form-row">
+                            <div class="form-group" style="flex: 1;"><label for="foto_nombre">Nombre/Descripción (opcional)</label><input type="text" id="foto_nombre" placeholder="Playa Hermosa"></div>
+                        </div>
+                        <input type="file" id="foto_archivo" accept="image/jpeg,image/png,image/gif,image/webp" hidden onchange="agregarFoto(event)">
+                        <button type="button" class="btn-primary" id="foto-upload-btn" onclick="document.getElementById('foto_archivo').click()">➕ Agregar Foto</button>
+                    </form>
+                    <div style="margin-top: 20px;"><h4 style="margin-bottom: 15px;">Fotos Actuales</h4><div id="fotos-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px;"></div></div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script>
+        // ====================== AUTENTICACIÓN ======================
+        function manejarLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) })
+            .then(response => { if (response.ok) { return response.json(); } throw new Error('Credenciales inválidas'); })
+            .then(data => { localStorage.setItem('admin_token', data.token); localStorage.setItem('admin_user', JSON.stringify(data.usuario)); mostrarAdmin(); cargarDatos(); })
+            .catch(error => { alert('❌ Error: ' + error.message); });
+        }
+        function apiFetch(path, opts) {
+            opts = opts || {};
+            opts.headers = opts.headers || {};
+            const token = localStorage.getItem('admin_token') || '';
+            if (token) opts.headers['Authorization'] = 'Bearer ' + token;
+            return fetch(path, opts);
+        }
+        function mostrarAdmin() { document.getElementById('login-section').classList.add('hidden'); document.getElementById('admin-section').classList.remove('hidden'); }
+        function logout() { localStorage.removeItem('admin_token'); localStorage.removeItem('admin_user'); location.reload(); }
+        // ====================== SECCIONES ======================
+        function mostrarSeccion(seccion, event) {
+            if (event && typeof event.preventDefault === 'function') { event.preventDefault(); }
+            document.querySelectorAll('.seccion-admin').forEach(s => { s.classList.add('hidden'); });
+            document.querySelectorAll('.sidebar-menu a').forEach(a => { a.classList.remove('active'); });
+            const el = document.getElementById(seccion);
+            if (el) el.classList.remove('hidden');
+            if (event && event.target) { event.target.classList.add('active'); }
+            if (seccion === 'configuracion') { cargarConfiguracion(); } else { cargarDatos(); }
+        }
+        // ====================== CARGAR DATOS ======================
+        function cargarDatos() { cargarContactos(); cargarReservas(); cargarDestinos(); cargarPaquetes(); cargarUsuarios(); cargarChat(); cargarEstadisticas(); }
+        function cargarEstadisticas() {
+            apiFetch('/api/estadisticas').then(r => { if (!r.ok) throw new Error('No autorizado'); return r.json(); })
+            .then(stats => {
+                document.getElementById('stat-contactos').textContent = stats.total_contactos || 0;
+                document.getElementById('stat-reservas').textContent = stats.total_reservas || 0;
+                document.getElementById('stat-usuarios').textContent = stats.total_usuarios || 0;
+                const sd = document.getElementById('stat-destinos'); if (sd) sd.textContent = stats.total_destinos || 0;
+            }).catch(err => { console.warn('Estadísticas no disponibles:', err.message); });
+        }
+        function cargarContactos() {
+            apiFetch('/api/contactos').then(r => r.json()).then(contactos => {
+                const tbody = document.getElementById('contactos-tbody'); if (!tbody) return;
+                tbody.innerHTML = (contactos || []).map(c => `<tr><td>${c.nombre}</td><td>${c.email}</td><td>${c.destino}</td><td><span class="status-badge status-${c.estado === 'sin_leer' ? 'nuevo' : 'leido'}">${c.estado}</span></td><td><div class="action-buttons"><button class="btn-small btn-view" onclick="verContacto(${c.id})">Ver</button><button class="btn-small btn-delete" onclick="eliminarContacto(${c.id})">Eliminar</button></div></td></tr>`).join('');
+            }).catch(()=>{});
+        }
+        function cargarReservas() {
+            apiFetch('/api/reservas').then(r => r.json()).then(reservas => {
+                const tbody = document.getElementById('reservas-tbody'); if (!tbody) return;
+                tbody.innerHTML = (reservas || []).map(r => `<tr><td>${r.usuario_nombre}</td><td>${r.paquete_nombre || 'N/A'}</td><td>${r.fecha_inicio}</td><td>${r.cantidad_personas}</td><td>$${r.precio_total}</td><td><span class="status-badge" style="background: #fff3cd; color: #856404;">${r.estado}</span></td><td><button class="btn-small btn-view" onclick="verReserva(${r.id})">Ver</button></td></tr>`).join('');
+            }).catch(()=>{});
+        }
+        function cargarDestinos() {
+            apiFetch('/api/destinos/admin/all').then(r => r.json()).then(destinos => {
+                const tbody = document.getElementById('destinos-tbody'); if (!tbody) return;
+                tbody.innerHTML = (destinos || []).map(d => `<tr><td>${d.nombre}</td><td>${d.pais || 'N/A'}</td><td>$${d.precio_minimo || 0}</td><td>${d.duracion_recomendada || 'Consultar'}</td><td><span class="badge ${d.activo ? 'badge-success' : 'badge-danger'}">${d.activo ? 'Activo' : 'Inactivo'}</span></td><td><button class="btn-small btn-edit" onclick="editarDestino(${d.id})">Editar</button><button class="btn-small btn-delete" onclick="eliminarDestino(${d.id})">Eliminar</button></td></tr>`).join('');
+            }).catch(()=>{});
+        }
+        function cargarPaquetes() {
+            apiFetch('/api/paquetes/admin/all').then(r => r.json()).then(paquetes => {
+                const tbody = document.getElementById('paquetes-tbody'); if (!tbody) return;
+                tbody.innerHTML = (paquetes || []).map(p => `<tr><td>${p.nombre}</td><td>${p.destino_nombre || 'N/A'}</td><td>${p.duracion} días${p.noches ? ' / ' + p.noches + ' noches' : ''}${p.etiqueta ? ' (' + p.etiqueta + ')' : ''}</td><td>$${p.precio}</td><td><span class="badge ${p.activo ? 'badge-success' : 'badge-danger'}">${p.activo ? 'Activo' : 'Inactivo'}</span></td><td><button class="btn-small btn-edit" onclick="editarPaquete(${p.id})">Editar</button><button class="btn-small btn-delete" onclick="eliminarPaquete(${p.id})">Eliminar</button></td></tr>`).join('');
+            }).catch(()=>{});
+        }
+        function cargarUsuarios() {
+            apiFetch('/api/usuarios').then(r => r.json()).then(usuarios => {
+                const tbody = document.getElementById('usuarios-tbody'); if (!tbody) return;
+                tbody.innerHTML = (usuarios || []).map(u => `<tr><td>${u.nombre || ''}</td><td>${u.email || ''}</td><td>${u.rol || ''}</td><td>${u.ciudad || ''}</td><td>${u.pais || ''}</td><td><button class="btn-small btn-view" onclick="verUsuario(${u.id})">Ver</button></td></tr>`).join('');
+            }).catch(()=>{});
+        }
+        // ====================== CHAT IA ======================
+        function cargarChat() {
+            apiFetch('/api/chat/historial').then(r => r.json()).then(chats => {
+                const tbody = document.getElementById('chat-tbody'); if (!tbody) return;
+                if (!chats || chats.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#999;">Sin conversaciones todavía</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = chats.map(c => `<tr><td>${c.usuario_nombre || c.email || 'Visitante'}</td><td>${c.mensaje || ''}</td><td>${c.respuesta || ''}</td><td>${c.fecha || ''}</td></tr>`).join('');
+            }).catch(() => {
+                const tbody = document.getElementById('chat-tbody');
+                if (tbody) tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#999;">Sin conversaciones todavía - El chat funciona en la página principal</td></tr>';
+            });
+        }
+        // ====================== ACCIONES ======================
+        function verContacto(id) { apiFetch(`/api/contactos/${id}`).then(r => r.json()).then(contacto => { alert(`📧 De: ${contacto.nombre}\n\nMensaje:\n${contacto.mensaje}`); }).catch(err => alert('❌ ' + err)); }
+        function eliminarContacto(id) { if (confirm('¿Deseas eliminar este contacto?')) { apiFetch(`/api/contactos/${id}`, { method: 'DELETE' }).then(r => r.json()).then(() => cargarContactos()).catch(err => alert('❌ ' + err)); } }
+        function eliminarDestino(id) { if (confirm('¿Deseas eliminar este destino?')) { apiFetch(`/api/destinos/${id}`, { method: 'DELETE' }).then(r => r.json()).then(() => { alert('✅ Destino eliminado'); cargarDestinos(); }).catch(err => alert('❌ ' + err)); } }
+        function eliminarPaquete(id) { if (confirm('¿Deseas eliminar este paquete?')) { apiFetch(`/api/paquetes/${id}`, { method: 'DELETE' }).then(r => r.json()).then(() => { alert('✅ Paquete eliminado'); cargarPaquetes(); }).catch(err => alert('❌ ' + err)); } }
+        // ====================== FUNCIONES DESTINOS ======================
+        let destinoEnEdicion = null;
+        function abrirFormDestino() {
+            destinoEnEdicion = null;
+            document.getElementById('destino-nombre').value = ''; document.getElementById('destino-pais').value = ''; document.getElementById('destino-descripcion').value = ''; document.getElementById('destino-precio').value = ''; document.getElementById('destino-duracion').value = ''; document.getElementById('destino-imagen').value = ''; document.getElementById('destino-activo').checked = true;
+            document.getElementById('form-destino-container').classList.remove('hidden');
+        }
+        function cerrarFormDestino() { document.getElementById('form-destino-container').classList.add('hidden'); }
+        function guardarDestino() {
+            const data = { nombre: document.getElementById('destino-nombre').value, pais: document.getElementById('destino-pais').value, descripcion: document.getElementById('destino-descripcion').value, precio_minimo: parseFloat(document.getElementById('destino-precio').value) || 0, duracion_recomendada: document.getElementById('destino-duracion').value, imagen_url: document.getElementById('destino-imagen').value, activo: document.getElementById('destino-activo').checked ? 1 : 0 };
+            const method = destinoEnEdicion ? 'PUT' : 'POST';
+            const url = destinoEnEdicion ? `/api/destinos/${destinoEnEdicion}` : '/api/destinos';
+            apiFetch(url, { method: method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }).then(r => r.json()).then(result => { alert('✅ Destino guardado'); cerrarFormDestino(); cargarDestinos(); }).catch(err => alert('❌ ' + err));
+        }
+        function editarDestino(id) {
+            apiFetch(`/api/destinos/${id}`).then(r => r.json()).then(destino => {
+                destinoEnEdicion = id;
+                document.getElementById('destino-nombre').value = destino.nombre; document.getElementById('destino-pais').value = destino.pais || ''; document.getElementById('destino-descripcion').value = destino.descripcion || ''; document.getElementById('destino-precio').value = destino.precio_minimo || ''; document.getElementById('destino-duracion').value = destino.duracion_recomendada || ''; document.getElementById('destino-imagen').value = destino.imagen_url || ''; document.getElementById('destino-activo').checked = destino.activo ? true : false;
+                document.getElementById('form-destino-container').classList.remove('hidden');
+            }).catch(err => alert('❌ ' + err));
+        }
+        // ====================== FUNCIONES PAQUETES ======================
+        let paqueteEnEdicion = null;
+        function abrirFormPaquete() {
+            paqueteEnEdicion = null;
+            document.getElementById('paquete-nombre').value = ''; document.getElementById('paquete-destino').value = ''; document.getElementById('paquete-descripcion').value = ''; document.getElementById('paquete-duracion').value = ''; document.getElementById('paquete-noches').value = ''; document.getElementById('paquete-precio').value = ''; document.getElementById('paquete-etiqueta').value = ''; document.getElementById('paquete-color-boton').value = 'azul'; document.getElementById('paquete-incluye').value = ''; document.getElementById('paquete-activo').checked = true;
+            document.getElementById('form-paquete-container').classList.remove('hidden');
+            cargarDestinosEnSelect();
+        }
+        function cerrarFormPaquete() { document.getElementById('form-paquete-container').classList.add('hidden'); }
+        function cargarDestinosEnSelect() {
+            apiFetch('/api/destinos/admin/all').then(r => r.json()).then(destinos => {
+                const select = document.getElementById('paquete-destino');
+                select.innerHTML = '<option value="">-- Seleccionar Destino --</option>';
+                (destinos || []).forEach(d => { select.innerHTML += `<option value="${d.id}">${d.nombre}</option>`; });
+            });
+        }
+        function guardarPaquete() {
+            const data = {
+                nombre: document.getElementById('paquete-nombre').value,
+                destino_id: parseInt(document.getElementById('paquete-destino').value) || null,
+                descripcion: document.getElementById('paquete-descripcion').value,
+                duracion: parseInt(document.getElementById('paquete-duracion').value) || 0,
+                noches: parseInt(document.getElementById('paquete-noches').value) || 0,
+                precio: parseFloat(document.getElementById('paquete-precio').value) || 0,
+                etiqueta: document.getElementById('paquete-etiqueta').value,
+                color_boton: document.getElementById('paquete-color-boton').value,
+                incluye: document.getElementById('paquete-incluye').value,
+                activo: document.getElementById('paquete-activo').checked ? 1 : 0
+            };
+            const method = paqueteEnEdicion ? 'PUT' : 'POST';
+            const url = paqueteEnEdicion ? `/api/paquetes/${paqueteEnEdicion}` : '/api/paquetes';
+            apiFetch(url, { method: method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }).then(r => r.json()).then(result => { alert('✅ Paquete guardado'); cerrarFormPaquete(); cargarPaquetes(); }).catch(err => alert('❌ ' + err));
+        }
+        function editarPaquete(id) {
+            apiFetch(`/api/paquetes/${id}`).then(r => r.json()).then(paquete => {
+                paqueteEnEdicion = id;
+                document.getElementById('paquete-nombre').value = paquete.nombre; document.getElementById('paquete-destino').value = paquete.destino_id || ''; document.getElementById('paquete-descripcion').value = paquete.descripcion || ''; document.getElementById('paquete-duracion').value = paquete.duracion || ''; document.getElementById('paquete-noches').value = paquete.noches || ''; document.getElementById('paquete-precio').value = paquete.precio || ''; document.getElementById('paquete-etiqueta').value = paquete.etiqueta || ''; document.getElementById('paquete-color-boton').value = paquete.color_boton || 'azul'; document.getElementById('paquete-incluye').value = paquete.incluye || ''; document.getElementById('paquete-activo').checked = paquete.activo ? true : false;
+                document.getElementById('form-paquete-container').classList.remove('hidden');
+                cargarDestinosEnSelect();
+            }).catch(err => alert('❌ ' + err));
+        }
+        function verReserva(id) { alert('Detalles de la reserva #' + id); }
+        // ====================== FUNCIONES USUARIOS ======================
+        function verUsuario(id) {
+            apiFetch(`/api/usuarios/${id}`).then(r => r.json()).then(u => {
+                const usuario = u.usuario || u;
+                document.getElementById('perfil-nombre').value = usuario.nombre || '';
+                document.getElementById('perfil-email').value = usuario.email || '';
+                document.getElementById('perfil-telefono').value = usuario.telefono || '';
+                document.getElementById('perfil-ciudad').value = usuario.ciudad || '';
+                document.getElementById('perfil-pais').value = usuario.pais || '';
+                document.getElementById('perfil-bio').value = usuario.bio || '';
+                document.querySelectorAll('.seccion-admin').forEach(s => s.classList.add('hidden'));
+                document.getElementById('perfil-usuario').classList.remove('hidden');
+            }).catch(()=> alert('Detalles del usuario #' + id));
+        }
+        function cerrarPerfilUsuario() { document.getElementById('perfil-usuario').classList.add('hidden'); document.getElementById('usuarios').classList.remove('hidden'); }
+        function guardarPerfilUsuario() { alert('✅ Perfil guardado'); cerrarPerfilUsuario(); }
+        // ====================== CONFIGURACIÓN DE AGENCIA ======================
+        function cargarConfiguracion() {
+            apiFetch('/api/agencia/config').then(r => r.json()).then(config => {
+                if (config && config.id) {
+                    document.getElementById('nombre_agencia').value = config.nombre_agencia || ''; document.getElementById('email_contacto').value = config.email_contacto || ''; document.getElementById('telefono').value = config.telefono || ''; document.getElementById('whatsapp_numero').value = config.whatsapp_numero || ''; document.getElementById('direccion').value = config.direccion || ''; document.getElementById('ciudad').value = config.ciudad || ''; document.getElementById('pais').value = config.pais || ''; document.getElementById('descripcion').value = config.descripcion || ''; document.getElementById('website').value = config.website || ''; document.getElementById('horario_atencion').value = config.horario_atencion || ''; document.getElementById('facebook_url').value = config.facebook_url || ''; document.getElementById('instagram_url').value = config.instagram_url || ''; document.getElementById('twitter_url').value = config.twitter_url || ''; document.getElementById('linkedin_url').value = config.linkedin_url || ''; document.getElementById('youtube_url').value = config.youtube_url || ''; document.getElementById('moneda').value = config.moneda || 'USD';
+                }
+                cargarFotos();
+            }).catch(err => { console.error('Error cargando configuración:', err); cargarFotos(); });
+        }
+        function guardarConfiguracion(event) {
+            event.preventDefault();
+            const config = { nombre_agencia: document.getElementById('nombre_agencia').value, email_contacto: document.getElementById('email_contacto').value, telefono: document.getElementById('telefono').value, whatsapp_numero: document.getElementById('whatsapp_numero').value, direccion: document.getElementById('direccion').value, ciudad: document.getElementById('ciudad').value, pais: document.getElementById('pais').value, descripcion: document.getElementById('descripcion').value, website: document.getElementById('website').value, horario_atencion: document.getElementById('horario_atencion').value, facebook_url: document.getElementById('facebook_url').value, instagram_url: document.getElementById('instagram_url').value, twitter_url: document.getElementById('twitter_url').value, linkedin_url: document.getElementById('linkedin_url').value, youtube_url: document.getElementById('youtube_url').value, moneda: document.getElementById('moneda').value };
+            apiFetch('/api/agencia/config', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(config) }).then(r => r.json()).then(data => { alert('✅ ' + (data.mensaje || 'Configuración guardada')); }).catch(err => { alert('❌ Error: ' + err.message); });
+        }
+        function cargarFotos() {
+            apiFetch('/api/agencia/fotos').then(r => r.json()).then(fotos => {
+                const grid = document.getElementById('fotos-grid'); if (!grid) return;
+                grid.innerHTML = (fotos || []).map(foto => `<div class="foto-card"><img src="${foto.url}" alt="${foto.nombre}"><div class="foto-card-info"><div class="foto-card-titulo">${foto.nombre}</div><div class="foto-card-action"><button class="btn-delete-foto" onclick="eliminarFoto(${foto.id})">Eliminar</button></div></div></div>`).join('');
+            }).catch(()=>{});
+        }
+        function agregarFoto(event) {
+            const input = event.target;
+            const archivo = input.files && input.files[0];
+            if (!archivo) return;
+
+            const nombre = document.getElementById('foto_nombre').value.trim() || archivo.name;
+            const formData = new FormData();
+            formData.append('file', archivo);
+            const boton = document.getElementById('foto-upload-btn');
+            boton.disabled = true;
+
+            apiFetch('/api/upload', { method: 'POST', body: formData })
+                .then(async response => {
+                    const data = await response.json();
+                    if (!response.ok) throw new Error(data.error || 'No se pudo subir la imagen');
+                    return data;
+                })
+                .then(upload => apiFetch('/api/agencia/fotos', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nombre, url: upload.url })
+                }))
+                .then(async response => {
+                    const data = await response.json();
+                    if (!response.ok) throw new Error(data.error || 'No se pudo agregar la foto a la galería');
+                    return data;
+                })
+                .then(() => {
+                    document.getElementById('fotos-form').reset();
+                    cargarFotos();
+                    alert('✅ Foto agregada');
+                })
+                .catch(err => alert('❌ ' + err.message))
+                .finally(() => {
+                    input.value = '';
+                    boton.disabled = false;
+                });
+        }
+        function eliminarFoto(id) { if (confirm('¿Eliminar foto?')) { apiFetch(`/api/agencia/fotos/${id}`, { method: 'DELETE' }).then(() => cargarFotos()).catch(err => alert('❌ ' + err)); } }
+        window.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('admin_token');
+            if (token) { mostrarAdmin(); cargarDatos(); }
+        });
+    </script>
+</body>
+</html>

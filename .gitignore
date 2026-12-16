@@ -1,0 +1,37 @@
+# Archivos y carpetas a ignorar
+.DS_Store
+Thumbs.db
+*.log
+node_modules/
+dist/
+build/
+.env
+.env.local
+.env.*.local
+.cache/
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+package-lock.json.bak
+test-image.txt
+.project
+.classpath
+.c9/
+*.jar
+*.class
+*.exe
+.Spotlight-V100/
+.Trashes/
+ehthumbs.db
+desktop.ini
+.directory
+
+# Backups de la base de datos
+db/backups/
+
+# Lighthouse/temp artifacts and reports
+tmp_lighthouse/
+reports/lh.json
+reports/*.json
